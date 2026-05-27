@@ -1,4 +1,4 @@
-import { LayerProps } from 'react-map-gl';
+import { LayerProps } from 'react-map-gl/mapbox';
 
 // Popup info type definitions
 export type PopupInfo =

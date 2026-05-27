@@ -1,4 +1,4 @@
-import { Source, Layer } from 'react-map-gl';
+import { Source, Layer } from 'react-map-gl/mapbox';
 import type { MapLayers as MapLayersType, PM25Point } from './types';
 import { getAggregatedPM25Color } from '../../utils/dataUtils';
 import theme from '../../styles/theme';

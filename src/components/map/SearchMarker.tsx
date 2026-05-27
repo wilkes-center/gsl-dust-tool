@@ -1,5 +1,5 @@
 import React from 'react';
-import { Marker } from 'react-map-gl';
+import { Marker } from 'react-map-gl/mapbox';
 import { MapPin } from 'lucide-react';
 import styled from 'styled-components';
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Popup } from 'react-map-gl';
+import { Popup } from 'react-map-gl/mapbox';
 import styled from 'styled-components';
 import { PopupInfo } from './types';
 import { getAggregatedPM25Color, DustContribution } from '../../utils/dataUtils';

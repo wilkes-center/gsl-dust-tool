@@ -1,7 +1,7 @@
 // src/components/map/DustMap.tsx
 import { useState, useRef, useCallback, useEffect } from 'react';
-import Map, { ViewStateChangeEvent, MapLayerMouseEvent, NavigationControl } from 'react-map-gl';
-import type { MapRef } from 'react-map-gl';
+import Map, { ViewStateChangeEvent, MapLayerMouseEvent, NavigationControl } from 'react-map-gl/mapbox';
+import type { MapRef } from 'react-map-gl/mapbox';
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { usePM25Data, aggregatePM25Data, getAggregatedPM25Color, loadDustContributions, DustContribution } from '../../utils/dataUtils';
 import { HelpCircle, Layers, X, ChevronLeft, ChevronRight } from 'lucide-react';

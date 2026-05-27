@@ -87,18 +87,23 @@ VITE_GOOGLE_MAPS_API_KEY=your_google_maps_api_key_here
 
 ### Installation & Development
 
+We are using pnpm as our package manager. If you don't have pnpm installed, you can install it with the following command:
+```bash
+npm install -g pnpm
+```
+
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Start development server
-npm run dev
+pnpm dev
 
 # Build for production
-npm run build
+pnpm build
 
 # Preview production build
-npm run preview
+pnpm preview
 ```
 
 ## 🎯 How to Use the Tool
