@@ -267,12 +267,12 @@ export function MapLayers({
         <Source
           id="erodibility-source"
           type="vector"
-          url="mapbox://pkulandh.ai74bdtb"
+          url="mapbox://pkulandh.GSL_erodibility_fraction"
         >
           <Layer
             id="erodibility-shadow"
             type="fill"
-            source-layer="GSL_erodibility_fraction-5bzz8s"
+            source-layer="GSL_erodibility_fraction"
             filter={['>', ['get', 'erodibility'], 0.2]}
             paint={{
               'fill-color': '#000000',
@@ -284,7 +284,7 @@ export function MapLayers({
           <Layer
             id="erodibility-feather"
             type="fill"
-            source-layer="GSL_erodibility_fraction-5bzz8s"
+            source-layer="GSL_erodibility_fraction"
             filter={['>', ['get', 'erodibility'], 0.2]}
             paint={{
               'fill-color': [
@@ -306,7 +306,7 @@ export function MapLayers({
           <Layer
             id="erodibility-fill"
             type="fill"
-            source-layer="GSL_erodibility_fraction-5bzz8s"
+            source-layer="GSL_erodibility_fraction"
             filter={['>', ['get', 'erodibility'], 0.2]}
             paint={{
               'fill-color': [
