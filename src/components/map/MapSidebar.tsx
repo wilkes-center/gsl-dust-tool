@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { HelpCircle, X } from 'lucide-react';
-import { AVAILABLE_LAKE_LEVELS } from './constants';
+import { AVAILABLE_LAKE_LEVELS, feetToMeters } from './constants';
 import { LakeLevelSliderContainer } from '../MapStyled';
-import { metersToFeet } from '../../utils/dataUtils';
 
 /**
  * MapSidebar Component with Lake Health Level Indicators
@@ -35,36 +34,36 @@ const LAKE_HEALTH_LEVELS: HealthLevel[] = [
     name: "Serious adverse effects",
     description: "on brine shrimp viability, air quality.",
     color: "#8B0000", // Dark red
-    minLevel: 1275.0,
-    maxLevel: 1276.5
+    minLevel: 4182,
+    maxLevel: 4188
   },
   {
     name: "Adverse effects impacting",
     description: "ecosystem health.",
     color: "#CD5C5C", // Indian red
-    minLevel: 1276.5,
-    maxLevel: 1278.0
+    minLevel: 4188,
+    maxLevel: 4193
   },
   {
     name: "Transitionary zone",
     description: "with some adverse effects.",
     color: "#F4A460", // Sandy brown
-    minLevel: 1278.0,
-    maxLevel: 1279.5
+    minLevel: 4193,
+    maxLevel: 4198
   },
   {
     name: "Healthy lake level range",
     description: "deemed beneficial for most uses.",
     color: "#90EE90", // Light green
-    minLevel: 1279.5,
-    maxLevel: 1281.5
+    minLevel: 4198,
+    maxLevel: 4204
   },
   {
     name: "Adverse effects",
     description: "due to high levels.",
     color: "#FFB6C1", // Light pink
-    minLevel: 1281.5,
-    maxLevel: 1282.0
+    minLevel: 4204,
+    maxLevel: 4207
   }
 ];
 
@@ -664,8 +663,8 @@ export function MapSidebarComponent({
             </HelpIcon>
           </h3>
           <div className="level-display">
-            <span>{metersToFeet(selectedLakeLevel).toFixed(1)} ft</span>
-            <span style={{ fontSize: '0.8em', opacity: 0.7, marginLeft: '8px' }}>({selectedLakeLevel.toFixed(1)}m)</span>
+            <span>{selectedLakeLevel.toFixed(1)} ft</span>
+            <span style={{ fontSize: '0.8em', opacity: 0.7, marginLeft: '8px' }}>({feetToMeters(selectedLakeLevel).toFixed(1)}m ASL)</span>
           </div>
         </TimeSliderHeader>
         
@@ -732,10 +731,10 @@ export function MapSidebarComponent({
                     $isSelected={isSelected}
                   >
                     <LakeLevelTickLabel $isSelected={isSelected} $side="left">
-                      {metersToFeet(level).toFixed(1)} ft
+                      {level} ft
                     </LakeLevelTickLabel>
                     <LakeLevelTickLabel $isSelected={isSelected} $side="right">
-                      {level.toFixed(1)} mASL
+                      {feetToMeters(level).toFixed(1)} mASL
                     </LakeLevelTickLabel>
                   </LakeLevelTick>
                 );

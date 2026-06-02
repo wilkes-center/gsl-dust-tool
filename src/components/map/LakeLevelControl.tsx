@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
-import { AVAILABLE_LAKE_LEVELS, metersToFeet } from './constants';
+import { AVAILABLE_LAKE_LEVELS, feetToMeters } from './constants';
 import { Waves, AlertTriangle, Heart, TrendingUp, Activity, ChevronUp, ChevronDown, Droplets, HelpCircle, X } from 'lucide-react';
 
 // Lake health level definitions with enhanced visual properties
@@ -21,8 +21,8 @@ const LAKE_HEALTH_LEVELS: HealthLevel[] = [
     description: "Severe ecosystem damage",
     color: "#8B0000",
     bgColor: "rgba(139, 0, 0, 0.1)",
-    minLevel: 1275.0,
-    maxLevel: 1276.5,
+    minLevel: 4182,
+    maxLevel: 4188,
     icon: AlertTriangle,
     gradient: "linear-gradient(180deg, #8B0000 0%, #A52A2A 100%)"
   },
@@ -31,8 +31,8 @@ const LAKE_HEALTH_LEVELS: HealthLevel[] = [
     description: "Significant impacts",
     color: "#CD5C5C",
     bgColor: "rgba(205, 92, 92, 0.1)",
-    minLevel: 1276.5,
-    maxLevel: 1278.0,
+    minLevel: 4188,
+    maxLevel: 4193,
     icon: TrendingUp,
     gradient: "linear-gradient(180deg, #CD5C5C 0%, #DC143C 100%)"
   },
@@ -41,8 +41,8 @@ const LAKE_HEALTH_LEVELS: HealthLevel[] = [
     description: "Some adverse effects",
     color: "#F4A460",
     bgColor: "rgba(244, 164, 96, 0.1)",
-    minLevel: 1278.0,
-    maxLevel: 1279.5,
+    minLevel: 4193,
+    maxLevel: 4198,
     icon: Activity,
     gradient: "linear-gradient(180deg, #F4A460 0%, #DEB887 100%)"
   },
@@ -51,8 +51,8 @@ const LAKE_HEALTH_LEVELS: HealthLevel[] = [
     description: "Healthy ecosystem",
     color: "#32CD32",
     bgColor: "rgba(50, 205, 50, 0.1)",
-    minLevel: 1279.5,
-    maxLevel: 1281.5,
+    minLevel: 4198,
+    maxLevel: 4204,
     icon: Heart,
     gradient: "linear-gradient(180deg, #32CD32 0%, #228B22 100%)"
   },
@@ -61,8 +61,8 @@ const LAKE_HEALTH_LEVELS: HealthLevel[] = [
     description: "Flooding concerns",
     color: "#4169E1",
     bgColor: "rgba(65, 105, 225, 0.1)",
-    minLevel: 1281.5,
-    maxLevel: 1282.0,
+    minLevel: 4204,
+    maxLevel: 4207,
     icon: Waves,
     gradient: "linear-gradient(180deg, #4169E1 0%, #1E90FF 100%)"
   }
@@ -364,6 +364,7 @@ const SliderMarker = styled.div<{ $position: number; $active: boolean }>`
     ? '0 2px 8px rgba(0, 0, 0, 0.4), 0 0 0 2px rgba(117, 29, 12, 0.6)' 
     : '0 1px 4px rgba(0, 0, 0, 0.3)'
   };
+  z-index: ${props => props.$active ? 100 : 1};
   transition: all 0.3s ease;
   
   &::before {
@@ -399,7 +400,7 @@ const SliderMarkerLabel = styled.div<{ $active: boolean }>`
   backdrop-filter: blur(8px);
   border: ${props => props.$active ? '1px solid rgba(117, 29, 12, 0.2)' : '1px solid rgba(0, 0, 0, 0.1)'};
   pointer-events: none;
-  z-index: 25;
+  z-index: ${props => props.$active ? 2 : 1};
   min-width: ${props => props.$active ? '60px' : '50px'};
   text-align: center;
   
@@ -726,6 +727,19 @@ export function LakeLevelControl({ selectedLevel, onLevelChange }: LakeLevelCont
   
   const MIN_LAKE_LEVEL = AVAILABLE_LAKE_LEVELS[0];
   const MAX_LAKE_LEVEL = AVAILABLE_LAKE_LEVELS[AVAILABLE_LAKE_LEVELS.length - 1];
+
+  // Color of the slider track section at a given level's position. These stops
+  // mirror the SliderTrack gradient so the displayed value's font color matches
+  // the colored section the thumb is currently on.
+  const getSliderColor = (level: number): string => {
+    const positionPercent = ((level - MIN_LAKE_LEVEL) / (MAX_LAKE_LEVEL - MIN_LAKE_LEVEL)) * 100;
+    if (positionPercent < 12.5) return '#8B0000';
+    if (positionPercent < 37.5) return '#CD5C5C';
+    if (positionPercent < 62.5) return '#F4A460';
+    if (positionPercent < 87.5) return '#32CD32';
+    return '#4169E1';
+  };
+  const sliderColor = getSliderColor(selectedLevel);
   
   useEffect(() => {
     const index = AVAILABLE_LAKE_LEVELS.findIndex(
@@ -771,11 +785,11 @@ export function LakeLevelControl({ selectedLevel, onLevelChange }: LakeLevelCont
           </Title>
         </Header>
         
-        <LevelDisplay $color={currentHealthLevel?.color || '#999'}>
-          <LevelValue $color={currentHealthLevel?.color || '#999'}>
-            {metersToFeet(selectedLevel).toFixed(1)} ft
+        <LevelDisplay $color={sliderColor}>
+          <LevelValue $color={sliderColor}>
+            {selectedLevel.toFixed(1)} ft
           </LevelValue>
-          <FeetValue>{selectedLevel.toFixed(1)}m ASL</FeetValue>
+          <FeetValue>{feetToMeters(selectedLevel).toFixed(1)}m ASL</FeetValue>
         </LevelDisplay>
         
         <SliderContainer>
@@ -796,8 +810,8 @@ export function LakeLevelControl({ selectedLevel, onLevelChange }: LakeLevelCont
                 const positionPercent = ((level - MIN_LAKE_LEVEL) / (MAX_LAKE_LEVEL - MIN_LAKE_LEVEL)) * 100;
                 const isActive = Math.abs(level - selectedLevel) < 0.1;
                 
-                // Only show labels for every other marker, plus the active one
-                const shouldShowLabel = isActive || index % 2 === 0;
+                // Show labels every few markers, plus the active one, to avoid clutter
+                const shouldShowLabel = isActive || index % 4 === 0;
                 
                 return (
                   <SliderMarker
@@ -807,8 +821,8 @@ export function LakeLevelControl({ selectedLevel, onLevelChange }: LakeLevelCont
                   >
                     {shouldShowLabel && (
                       <SliderMarkerLabel $active={isActive}>
-                        <span className="meters">{metersToFeet(level).toFixed(1)}ft</span>
-                        <span className="feet">{level.toFixed(1)}m</span>
+                        <span className="meters">{level} ft</span>
+                        <span className="feet">{feetToMeters(level).toFixed(1)}m</span>
                       </SliderMarkerLabel>
                     )}
                   </SliderMarker>
@@ -824,7 +838,7 @@ export function LakeLevelControl({ selectedLevel, onLevelChange }: LakeLevelCont
               type="range"
               min={MIN_LAKE_LEVEL}
               max={MAX_LAKE_LEVEL}
-              step={0.1}
+              step={1}
               value={selectedLevel}
               onChange={handleSliderChange}
               onMouseDown={() => setIsDragging(true)}

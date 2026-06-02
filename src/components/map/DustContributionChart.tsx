@@ -2,7 +2,7 @@ import React from 'react';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import styled from 'styled-components';
 import { HelpCircle, X } from 'lucide-react';
-import { DustContribution } from '../../utils/dataUtils';
+import { DustContribution, feetToMeters } from '../../utils/dataUtils';
 
 const ChartContainer = styled.div`
   width: 100%;
@@ -273,7 +273,7 @@ export function DustContributionChart({ contribution, lakeLevel }: DustContribut
           <ChartTitle>
             Dust Source Contributions
             <br />
-            (Lake Level {lakeLevel || 1275}m)
+            (Lake Level {lakeLevel || 4182} ft / {feetToMeters(lakeLevel || 4182).toFixed(1)} m ASL)
           </ChartTitle>
           <HelpIcon
             onClick={() => setShowStoryMap(true)}

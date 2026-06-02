@@ -34,7 +34,10 @@ const DustContributionAnalyzer: React.FC = () => {
   const [loading, setLoading] = useState<boolean>(true);
   const [aggregatedData, setAggregatedData] = useState<Record<string, ChartDataItem[]>>({});
 
+  // Dust-contribution data is only available keyed by meters above sea level.
+  // The rest of the tool works in feet, so meter file keys are converted to feet for display.
   const lakeLevels = ['1275', '1276', '1277', '1278', '1279', '1280', '1281', '1282'];
+  const toFeet = (meters: string): number => Math.round(parseInt(meters, 10) * 3.28084);
   
   // Colors matching the Census Tract Information popup
   const colors: Record<string, string> = {
@@ -161,7 +164,7 @@ const DustContributionAnalyzer: React.FC = () => {
   const getComparisonData = (): ComparisonDataItem[] => {
     return lakeLevels.map(level => {
       const data = aggregatedData[level] || [];
-      const result: ComparisonDataItem = { level: `${level}m` };
+      const result: ComparisonDataItem = { level: `${toFeet(level)}ft` };
       
       data.forEach(item => {
         (result as any)[item.source] = item.value;
@@ -193,7 +196,7 @@ const DustContributionAnalyzer: React.FC = () => {
           Great Salt Lake Dust Contribution Analysis
         </h1>
         <p className="text-lg text-gray-600 font-sora font-light">
-          Dust source contributions across different lake levels (1275-1282 mASL)
+          Dust source contributions across different lake levels (4183-4206 ft / 1275-1282 m above sea level)
         </p>
       </div>
 
@@ -210,7 +213,7 @@ const DustContributionAnalyzer: React.FC = () => {
           >
             {lakeLevels.map(level => (
               <option key={level} value={level}>
-                {level} meters above sea level
+                {toFeet(level)} ft ({level} m ASL)
               </option>
             ))}
           </select>
@@ -220,7 +223,7 @@ const DustContributionAnalyzer: React.FC = () => {
       {/* Current Lake Level Pie Chart */}
       <div className="bg-white rounded-lg shadow-lg p-8">
         <h2 className="text-2xl font-semibold text-gray-900 mb-6 text-center font-sora">
-          Dust Source Distribution - Lake Level {selectedLevel}m ASL
+          Dust Source Distribution - Lake Level {toFeet(selectedLevel)} ft ({selectedLevel} m ASL)
         </h2>
         
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">

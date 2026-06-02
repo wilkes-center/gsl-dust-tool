@@ -1,5 +1,3 @@
-import { metersToFeet } from './dataUtils';
-
 function convertToUtahTime(timestamp: string): string {
   // Parse the UTC timestamp
   const year = parseInt(timestamp.substring(0, 4));
@@ -51,5 +49,5 @@ export function formatTimestamp(timestamp: string): string {
 }
 
 export function getFormattedElevation(elevation: number): string {
-  return `${metersToFeet(elevation).toFixed(1)} ft`;
+  return `${elevation.toFixed(1)} ft`;
 } 

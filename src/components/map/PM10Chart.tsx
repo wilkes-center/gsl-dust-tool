@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import styled from 'styled-components';
-import { getPM10DataForAllLakeLevels, metersToFeet } from '../../utils/dataUtils';
+import { getPM10DataForAllLakeLevels, feetToMeters } from '../../utils/dataUtils';
 import PMValue from '../common/PMValue';
 
 const ChartContainer = styled.div`
@@ -45,7 +45,7 @@ interface PM10ChartProps {
 }
 
 export function PM10Chart({ centroidName }: PM10ChartProps) {
-  const [data, setData] = useState<{lakeLevel: number, lakeLevelFeet: number, pm10Value: number}[]>([]);
+  const [data, setData] = useState<{lakeLevel: number, pm10Value: number}[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -59,12 +59,7 @@ export function PM10Chart({ centroidName }: PM10ChartProps) {
         if (chartData.length === 0) {
           setError('No data available for this monitoring point');
         } else {
-          // Keep original meter values for data positioning, add feet for display
-          const dataWithFeet = chartData.map((item: {lakeLevel: number, pm10Value: number}) => ({
-            ...item,
-            lakeLevelFeet: metersToFeet(item.lakeLevel) // Don't round - keep precise conversion
-          }));
-          setData(dataWithFeet);
+          setData(chartData);
         }
       } catch (err) {
         console.error('Error loading PM₁₀ chart data:', err);
@@ -110,7 +105,7 @@ export function PM10Chart({ centroidName }: PM10ChartProps) {
             dataKey="lakeLevel" 
             stroke="#666"
             fontSize={11}
-            tickFormatter={(value) => `${Math.round(metersToFeet(value))}ft`}
+            tickFormatter={(value) => `${value}ft`}
             type="number"
             scale="linear"
             domain={['dataMin', 'dataMax']}
@@ -124,7 +119,7 @@ export function PM10Chart({ centroidName }: PM10ChartProps) {
           />
           <Tooltip 
             formatter={(value: number) => [`${value.toFixed(2)} µg/m³`, 'PM₁₀']}
-            labelFormatter={(label) => `Lake Level: ${Math.round(metersToFeet(label))}ft (${label.toFixed(1)}m ASL)`}
+            labelFormatter={(label) => `Lake Level: ${label}ft (${feetToMeters(label).toFixed(1)}m ASL)`}
             contentStyle={{
               backgroundColor: '#fff',
               border: '1px solid #ccc',

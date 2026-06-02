@@ -1,6 +1,6 @@
 import { Source, Layer } from 'react-map-gl/mapbox';
 import type { MapLayers as MapLayersType, PM25Point } from './types';
-import { getAggregatedPM25Color } from '../../utils/dataUtils';
+import { getAggregatedPM25Color, feetToMeters } from '../../utils/dataUtils';
 import theme from '../../styles/theme';
 
 interface MapLayersProps {
@@ -24,6 +24,10 @@ export function MapLayers({
   getPM25Points,
   selectedCensusTractId,
 }: MapLayersProps) {
+
+  // The bathymetry tileset is keyed in meters above sea level, while the selected
+  // lake level is in feet. Convert to the nearest meter contour for highlighting.
+  const selectedElevationMeters = Math.round(feetToMeters(selectedElevation));
 
   return (
     <>
@@ -151,12 +155,12 @@ export function MapLayers({
                 ['zoom'],
                 6, [
                   'case',
-                  ['==', ['get', 'bathymetry'], selectedElevation], 6,
+                  ['==', ['get', 'bathymetry'], selectedElevationMeters], 6,
                   3
                 ],
                 12, [
                   'case',
-                  ['==', ['get', 'bathymetry'], selectedElevation], 10,
+                  ['==', ['get', 'bathymetry'], selectedElevationMeters], 10,
                   5
                 ]
               ],
@@ -164,7 +168,7 @@ export function MapLayers({
                 'case',
                 ['>', ['get', 'bathymetry'], 1282], 'transparent',
                 ['all', 
-                  ['>=', ['get', 'bathymetry'], selectedElevation],
+                  ['>=', ['get', 'bathymetry'], selectedElevationMeters],
                   ['<=', ['get', 'bathymetry'], 1282]
                 ], '#444444',
                 [
@@ -187,12 +191,12 @@ export function MapLayers({
               ],
               'circle-opacity': [
                 'case',
-                ['==', ['get', 'bathymetry'], selectedElevation], 1.0,
+                ['==', ['get', 'bathymetry'], selectedElevationMeters], 1.0,
                 0.8
               ],
               'circle-stroke-width': [
                 'case',
-                ['==', ['get', 'bathymetry'], selectedElevation], 2,
+                ['==', ['get', 'bathymetry'], selectedElevationMeters], 2,
                 0
               ],
               'circle-stroke-color': '#ffffff'

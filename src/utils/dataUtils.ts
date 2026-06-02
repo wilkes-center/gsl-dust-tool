@@ -98,7 +98,7 @@ export async function getCentroidLocations(): Promise<CentroidLocation[]> {
 export async function getPM10Data(lakeLevel: number): Promise<PM10Data[]> {
   try {
     // Use BASE_URL to ensure paths work correctly in production
-    const filepath = `${import.meta.env.BASE_URL}assets/gsl_${lakeLevel.toFixed(1)}_mASL_centroid_results.csv`;
+    const filepath = `${import.meta.env.BASE_URL}assets/interpolated_${lakeLevel}ft.csv`;
     console.log(`Attempting to load PM₁₀ data from: ${filepath}`);
     
     const response = await fetch(filepath);
@@ -157,7 +157,7 @@ export async function getPM10Data(lakeLevel: number): Promise<PM10Data[]> {
 export async function getPM25Data(lakeLevel: number): Promise<PM25Data[]> {
   try {
     // Use BASE_URL to ensure paths work correctly in production
-    const filepath = `${import.meta.env.BASE_URL}assets/gsl_${lakeLevel.toFixed(1)}_mASL_centroid_results.csv`;
+    const filepath = `${import.meta.env.BASE_URL}assets/interpolated_${lakeLevel}ft.csv`;
     console.log(`Attempting to load PM₂.₅ data from: ${filepath}`);
     
     const response = await fetch(filepath);
@@ -361,16 +361,22 @@ export function usePM25Data(lakeLevel: number) {
 }
 
 /**
- * Convert meters to feet
+ * Convert feet to meters. The interactive data is keyed in feet, but a few
+ * auxiliary datasets (bathymetry tileset, dust-contribution files) are keyed
+ * in meters above sea level, so they need this conversion.
  */
-export function metersToFeet(meters: number): number {
-  return meters * 3.28084;
+export function feetToMeters(feet: number): number {
+  return feet / 3.28084;
 }
 
 /**
- * Get available lake levels based on file naming pattern
+ * Available lake levels in feet above sea level, matching the
+ * interpolated_<feet>ft.csv data files (1-foot resolution).
  */
-export const AVAILABLE_LAKE_LEVELS = [1275.0, 1276.0, 1277.0, 1278.0, 1279.0, 1280.0, 1281.0, 1282.0];
+export const AVAILABLE_LAKE_LEVELS = [
+  4182, 4183, 4184, 4185, 4186, 4187, 4188, 4189, 4190, 4191, 4192,
+  4193, 4194, 4195, 4196, 4197, 4198, 4199, 4200, 4201, 4202, 4203,
+];
 
 /**
  * Get PM₁₀ color based on value
@@ -637,10 +643,13 @@ export async function getPM25DataForAllLakeLevels(centroidName: string): Promise
   return results.sort((a, b) => a.lakeLevel - b.lakeLevel);
 }
 
-export async function loadDustContributions(lakeLevel: number = 1275): Promise<Record<string, DustContribution>> {
+export async function loadDustContributions(lakeLevelFeet: number = 4182): Promise<Record<string, DustContribution>> {
   try {
-    console.log(`Loading dust contributions for lake level ${lakeLevel}...`);
-    const response = await fetch(`${import.meta.env.BASE_URL}assets/Dust_Contribution_${lakeLevel}.csv?t=${Date.now()}`);
+    // Dust-contribution data only exists keyed by meters above sea level (1275-1282).
+    // Snap the selected feet level to the nearest available meter level.
+    const meterLevel = Math.min(1282, Math.max(1275, Math.round(feetToMeters(lakeLevelFeet))));
+    console.log(`Loading dust contributions for lake level ${lakeLevelFeet}ft (~${meterLevel}m)...`);
+    const response = await fetch(`${import.meta.env.BASE_URL}assets/Dust_Contribution_${meterLevel}.csv?t=${Date.now()}`);
     
     if (!response.ok) {
       throw new Error(`Failed to fetch dust contributions: ${response.statusText}`);
@@ -718,11 +727,11 @@ export async function loadDustContributions(lakeLevel: number = 1275): Promise<R
       }
     });
 
-    console.log(`Successfully loaded ${Object.keys(contributions).length} dust contributions for lake level ${lakeLevel}`);
+    console.log(`Successfully loaded ${Object.keys(contributions).length} dust contributions for lake level ${lakeLevelFeet}ft`);
     console.log('Sample contribution keys:', Object.keys(contributions).slice(0, 5));
     return contributions;
   } catch (error) {
-    console.error(`Error loading dust contributions for lake level ${lakeLevel}:`, error);
+    console.error(`Error loading dust contributions for lake level ${lakeLevelFeet}ft:`, error);
     return {};
   }
 }
